@@ -1,0 +1,73 @@
+ip: apic
+contract: { aw: 8, dw: 32 }
+base: 0xFEC00000
+size: 0x100
+regs:
+  - name: reg_sel
+    offset: 0x00
+    desc: IOAPIC IOREGSEL or 8259A CMD port
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: iowin
+    offset: 0x10
+    desc: IOAPIC IOWIN write or 8259A DATA port write
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: iowin_rd
+    offset: 0x14
+    desc: IOAPIC IOWIN or 8259A IRR/ISR/IMR readback
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: lapic_id
+    offset: 0x20
+    desc: Local APIC ID register
+    fields: [{ name: id, bits: "31:24", sw: rw, hw: r, reset: 0 }]
+  - name: lapic_ver
+    offset: 0x30
+    desc: Local APIC version
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: eoi
+    offset: 0x40
+    desc: Interrupt EOI / acknowledge clear
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: irq_inj
+    offset: 0x50
+    desc: Software IRQ source set W1S
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: irq_sts
+    offset: 0x54
+    desc: Active vector[15:8] and pending/irr summary
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: lapic_tpr
+    offset: 0x80
+    desc: Local APIC Task Priority Register
+    fields: [{ name: tpr, bits: "7:0", sw: rw, hw: r, reset: 0 }]
+  - name: lapic_eoi
+    offset: 0xB0
+    desc: Local APIC EOI register
+    fields: [{ name: val, width: 32, sw: w, hw: na, reset: 0 }]
+  - name: lapic_lvt_tmr
+    offset: 0xC0
+    desc: Local APIC LVT timer ({mode[17], masked[16], vec[7:0]})
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 65536 }]
+  - name: lapic_tmr_init
+    offset: 0xC4
+    desc: Local APIC initial count (starts timer)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 0 }]
+  - name: lapic_tmr_curr
+    offset: 0xC8
+    desc: Local APIC current countdown value
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: lapic_svr
+    offset: 0xF0
+    desc: Local APIC Spurious Vector Register (bit8 APIC software enable)
+    fields: [{ name: val, width: 32, sw: rw, hw: r, reset: 255 }]
+  - name: arch_id
+    offset: 0xF4
+    desc: Architecture identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: cap
+    offset: 0xF8
+    desc: Hardware capability mask
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]
+  - name: version
+    offset: 0xFC
+    desc: IP version identifier
+    fields: [{ name: val, width: 32, sw: r, hw: w, volatile: true }]

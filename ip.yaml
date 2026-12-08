@@ -1,0 +1,68 @@
+name: apic
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: bsv
+identity:
+  slug: apic-xirang-bsv
+  display_name: x86 APIC / IOAPIC / PIC8259 Interrupt Controller
+  summary: Multi-mode x86 interrupt controller supporting IOAPIC, dual-phase 8259A PIC, and Local APIC with LVT timer.
+  category: interrupt
+  subcategories:
+  - x86
+  - apic
+  ip_family: apic
+  integration_profile:
+  - apb4-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  sources:
+    type: int
+    default: 16
+    range:
+    - 8
+    - 24
+    desc: Number of IRQ input lines
+features:
+  mode:
+    type: choice
+    values:
+    - ioapic
+    - pic8259
+    - lapic
+    default: ioapic
+    desc: Selected x86 interrupt controller personality
+test:
+  extra:
+  - sources: 16
+    mode: pic8259
+  - sources: 16
+    mode: lapic
+  - sources: 8
+    mode: ioapic
+emit:
+- kind: bsv
+  package: Apic
+  module: mkApic
+  config_type: ApicCfg
+  interface: ApicIfc
+  ctrl: regs
+  pins:
+  - name: pins
+    type: ApicPins
+    targs:
+    - sources
+- kind: verilog-flat
+  bus: apb4
+deps:
+  hwcore: ^0.1
+  amba: ^0.1

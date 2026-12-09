@@ -5,8 +5,8 @@
   "design_name": "apic",
   "description": "",
   "root_path": "/tmp/syn",
-  "created_at": "2026-12-08T16:07:12.753224+00:00",
-  "updated_at": "2026-12-08T16:07:12.753224+00:00",
+  "created_at": "2026-12-09T04:31:14.166657+00:00",
+  "updated_at": "2026-12-09T04:31:14.166657+00:00",
   "base_design": {
     "pdk": "ics55",
     "pdk_root": "/home/runner/.local/share/ecc/pdks/icsprout55/v1.10.102",
@@ -44,8 +44,8 @@
       "start_step": "Synth",
       "end_step": "Synth",
       "status": "success",
-      "created_at": "2026-12-08T16:07:12.753224+00:00",
-      "updated_at": "2026-12-08T16:07:49.315608+00:00",
+      "created_at": "2026-12-09T04:31:14.166657+00:00",
+      "updated_at": "2026-12-09T04:31:48.018734+00:00",
       "parameter_patch": {},
       "metrics_summary": {},
       "step_metrics": {}

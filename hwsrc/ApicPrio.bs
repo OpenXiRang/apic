@@ -1,0 +1,34 @@
+package ApicPrio(
+  ioapicArbitrate,
+  pic8259Arbitrate,
+  lapicArbitrate
+) where
+
+import qualified Vector
+import qualified List
+
+ioapicArbitrate :: Bit 24 -> Vector.Vector n (Bit 32) -> (Bool, Bit 8)
+ioapicArbitrate ioAll redLo =
+  let n :: Integer = valueOf n
+      step :: Integer -> (Bool, Bit 8) -> (Bool, Bit 8)
+      step i acc =
+        let r :: Bit 32 = (Vector.!!) redLo i
+        in if ioAll[i:i] == 1 && r[16:16] == 0 then (True, r[7:0]) else acc
+  in List.foldr step (False, 0) (List.upto 0 (n - 1))
+
+pic8259Arbitrate :: Bit 8 -> Bit 8 -> Bit 8 -> Bit 8 -> (Bool, Bit 8)
+pic8259Arbitrate picAll imr isr picBase =
+  let unmasked :: Bit 8 = picAll & invert imr & invert isr
+      step :: Integer -> (Bool, Bit 8) -> (Bool, Bit 8)
+      step i acc =
+        let pin :: Bit 3 = fromInteger i
+        in if unmasked[i:i] == 1 then (True, picBase[7:3] ++ pin) else acc
+  in List.foldr step (False, 0) (List.upto 0 7)
+
+lapicArbitrate :: Bit 32 -> Bit 32 -> Bit 8 -> Bit 1 -> (Bool, Bit 8)
+lapicArbitrate svr lvtTmr tpr tmrIrq =
+  let tVec :: Bit 8 = lvtTmr[7:0]
+      swEn :: Bool  = svr[8:8] == 1
+      tMasked :: Bool = lvtTmr[16:16] == 1
+      fire :: Bool = swEn && not tMasked && tmrIrq == 1 && (tVec[7:4] > tpr[7:4])
+  in (fire, if fire then tVec else 0)

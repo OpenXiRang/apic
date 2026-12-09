@@ -4,6 +4,7 @@ import Vector::*;
 import ConfigReg::*;
 import RegIf::*;
 import ApicRegs::*;
+import ApicPrio::*;
 
 typedef struct {
   String mode;
@@ -61,34 +62,13 @@ module mkApic#(ApicCfg cfg)(ApicIfc#(aw, dw, sources))
   Bit#(24) ioAll = (pendR | src24);
   Bit#(8)  picAll = picIrrR | src24[7:0];
 
-  Bool outIrq = False;
-  Bit#(8) outVec = 0;
-
-  if (isIoapic) begin
-    for (Integer i = 0; i < nSrc; i = i + 1) begin
-      if (ioAll[i] == 1'b1 && redLo[i][16] == 1'b0 && !outIrq) begin
-        outIrq = True;
-        outVec = redLo[i][7:0];
-      end
-    end
-  end else if (isPic) begin
-    Bit#(8) unmasked = picAll & ~picImrR & ~picIsrR;
-    for (Integer i = 0; i < 8; i = i + 1) begin
-      Bit#(3) picPin = fromInteger(i);
-      if (unmasked[i] == 1'b1 && !outIrq) begin
-        outIrq = True;
-        outVec = { picBaseR[7:3], picPin };
-      end
-    end
-  end else if (isLapic) begin
-    Bit#(8) tVec = r.lapic_lvt_tmr[7:0];
-    Bool swEn = (r.lapic_svr[8] == 1'b1);
-    Bool tMasked = (r.lapic_lvt_tmr[16] == 1'b1);
-    if (swEn && !tMasked && tmrIrqR == 1'b1 && (tVec[7:4] > r.lapic_tpr_tpr[7:4])) begin
-      outIrq = True;
-      outVec = tVec;
-    end
-  end
+  Vector#(sources, Bit#(32)) redLoVec = readVReg(redLo);
+  let arb = isIoapic ? ioapicArbitrate(ioAll, redLoVec)
+          : (isPic ? pic8259Arbitrate(picAll, picImrR, picIsrR, picBaseR)
+          : (isLapic ? lapicArbitrate(r.lapic_svr, r.lapic_lvt_tmr, r.lapic_tpr_tpr, tmrIrqR)
+          : tuple2(False, 8'd0)));
+  Bool outIrq = tpl_1(arb);
+  Bit#(8) outVec = tpl_2(arb);
 
   function Bit#(32) readIoapicWin(Bit#(8) sel);
     if (sel == 8'h00) return { 4'b0, ioIdR, 20'b0 };
